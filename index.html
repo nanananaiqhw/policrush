@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoliCrush Pink - Media Pembelajaran & Game Polinomial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara permen & kuis (tanpa URL eksternal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pinkbg: '#FFF0F5',
+                        pinksoft: '#FFE4E1',
+                        pinkcard: '#FFFFFF',
+                        pinkborder: '#FFB6C1',
+                        pinkprimary: '#FF69B4',
+                        pinkdark: '#DB2777',
+                        pinkdeep: '#9D174D',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF0F5;
+            background-image: radial-gradient(#FFB6C1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #374151;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #FF69B4 0%, #EC4899 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+            transform: translateY(-2px);
+        }
+        .candy-cell {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .candy-cell:active {
+            transform: scale(0.9);
+        }
+        .candy-selected {
+            background-color: #FCE7F3 !important;
+            border: 3px solid #EC4899 !important;
+            transform: scale(1.12);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);
+            z-index: 10;
+        }
+        @keyframes popAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .candy-pop {
+            animation: popAnim 0.35s ease-out forwards;
+        }
+        @keyframes floatScore {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .floating-point {
+            animation: floatScore 0.9s ease-out forwards;
+            pointer-events: none;
+        }
+        .math-box {
+            font-family: 'Quicksand', sans-serif;
+            background: #FFF5F7;
+            border-left: 4px solid #EC4899;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigasi Utama -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-pink-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">🍬</span>
+                    <div>
+                        <h1 class="font-display font-bold text-xl md:text-2xl text-pink-600 tracking-tight">PoliCrush <span class="text-pink-400">Pinky</span></h1>
+                        <p class="text-xs text-pink-500 font-medium">Media Belajar Interaktif & Game Suku Banyak</p>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi -->
+                <nav class="flex flex-wrap justify-center gap-1.5 md:gap-2" id="navTabs">
+                    <button onclick="switchTab('tujuan')" id="tab-tujuan" class="tab-btn tab-active px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        🎯 Tujuan
+                    </button>
+                    <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        📚 Materi Lengkap
+                    </button>
+                    <button onclick="switchTab('contoh')" id="tab-contoh" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        💡 Contoh Soal
+                    </button>
+                    <button onclick="switchTab('game')" id="tab-game" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200 flex items-center gap-1">
+                        🍭 Game Kuis (10)
+                    </button>
+                    <button onclick="switchTab('refleksi')" id="tab-refleksi" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        🌸 Refleksi
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- 1. HALAMAN TUJUAN PEMBELAJARAN & PROMPT -->
+        <section id="sec-tujuan" class="tab-section space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-2 border-pink-200 shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 text-8xl opacity-15 select-none">🧁</div>
+                <span class="inline-block bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full mb-3">✨ Selamat Datang di Dunia Polinomial!</span>
+                <h2 class="font-display font-bold text-2xl md:text-3xl text-pink-700 mb-3">Tujuan Pembelajaran</h2>
+                <p class="text-gray-600 mb-6 text-sm md:text-base">Setelah mempelajari materi lengkap dan menyelesaikan tantangan <strong>PoliCrush Game</strong>, peserta didik diharapkan mampu:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-pink-500 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">1</span>
+                        <p class="text-sm text-gray-700">Memahami pengertian, derajat, koefisien, dan suku tetap pada bentuk <strong>Polinomial (Suku Banyak)</strong>.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-pink-500 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">2</span>
+                        <p class="text-sm text-gray-700">Melakukan operasi aljabar penjumlahan, pengurangan, dan perkalian polinomial dengan tepat.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-pink-500 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">3</span>
+                        <p class="text-sm text-gray-700">Menentukan nilai polinomial menggunakan metode <strong>Substitusi</strong> maupun skema <strong>Horner</strong>.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-pink-500 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">4</span>
+                        <p class="text-sm text-gray-700">Menerapkan <strong>Teorema Sisa</strong> dan <strong>Teorema Faktor</strong> untuk menyelesaikan masalah pembagian polinomial.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button onclick="switchTab('materi')" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition transform hover:-translate-y-0.5 text-sm">
+                        Mulai Belajar Materi 📚
+                    </button>
+                    <button onclick="switchTab('game')" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold px-6 py-3 rounded-2xl border border-pink-300 transition text-sm">
+                        Langsung Main PoliCrush 🍬
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN MATERI LENGKAP POLINOMIAL -->
+        <section id="sec-materi" class="tab-section hidden space-y-4">
+            <div class="bg-white rounded-3xl p-6 border-2 border-pink-200 shadow-md">
+                <h2 class="font-display font-bold text-2xl text-pink-700 mb-1">📚 Materi Lengkap Polinomial (Suku Banyak)</h2>
+                <p class="text-sm text-gray-500 mb-4">Klik setiap kartu materi di bawah ini untuk membuka penjelasan lengkapnya.</p>
+
+                <div class="space-y-3" id="accordionContainer">
+                    <!-- Materi 1 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(1)" class="w-full flex items-center justify-between p-4 bg-pink-50/70 hover:bg-pink-100/70 text-left font-display font-bold text-pink-800 transition">
+                            <span>1. Pengertian, Bentuk Umum & Derajat Polinomial</span>
+                            <span id="icon-acc-1" class="text-pink-500 text-xl">+</span>
+                        </button>
+                        <div id="body-acc-1" class="p-4 bg-white text-sm text-gray-700 space-y-2 border-t border-pink-100">
+                            <p><strong>Polinomial (Suku Banyak)</strong> dalam variabel $x$ berderajat $n$ adalah bentuk aljabar yang memiliki pangkat variabel berupa <strong>bilangan cacah</strong> ($0, 1, 2, 3, \dots$).</p>
+                            <div class="math-box p-3 rounded-xl font-semibold text-pink-900 overflow-x-auto">
+                                P(x) = a<sub>n</sub>x<sup>n</sup> + a<sub>n-1</sub>x<sup>n-1</sup> + ... + a<sub>2</sub>x<sup>2</sup> + a<sub>1</sub>x + a<sub>0</sub>
+                            </div>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Derajat (n):</strong> Pangkat tertinggi dari variabel $x$ (dengan syarat $a_n \neq 0$).</li>
+                                <li><strong>Koefisien:</strong> Bilangan pengali di depan variabel ($a_n, a_{n-1}, \dots, a_1$).</li>
+                                <li><strong>Suku Tetap / Konstanta ($a_0$):</strong> Suku yang tidak memuat variabel $x$.</li>
+                                <li><em>Catatan:</em> Bentuk seperti $\frac{1}{x} = x^{-1}$ atau $\sqrt{x} = x^{1/2}$ <strong>bukan</strong> polinomial karena pangkatnya negatif/pecahan.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Materi 2 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(2)" class="w-full flex items-center justify-between p-4 bg-pink-50/70 hover:bg-pink-100/70 text-left font-display font-bold text-pink-800 transition">
+                            <span>2. Operasi Aljabar & Kesamaan Polinomial</span>
+                            <span id="icon-acc-2" class="text-pink-500 text-xl">+</span>
+                        </button>
+                        <div id="body-acc-2" class="hidden p-4 bg-white text-sm text-gray-700 space-y-2 border-t border-pink-100">
+                            <p><strong>a. Penjumlahan & Pengurangan:</strong> Dilakukan dengan mengelompokkan suku-suku yang sejenis (memiliki pangkat variabel yang sama).</p>
+                            <p><strong>b. Perkalian:</strong> Menggunakan sifat distributif dengan aturan eksponen $x^m \cdot x^n = x^{m+n}$. Jika $P(x)$ berderajat $m$ dan $Q(x)$ berderajat $n$, maka hasil perkaliannya berderajat <strong>$m + n$</strong>.</p>
+                            <p><strong>c. Kesamaan Polinomial ($P(x) \equiv Q(x)$):</strong> Dua polinomial dikatakan sama jika memiliki derajat yang sama dan koefisien-koefisien suku sejenisnya bernilai sama.</p>
+                        </div>
+                    </div>
+
+                    <!-- Materi 3 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(3)" class="w-full flex items-center justify-between p-4 bg-pink-50/70 hover:bg-pink-100/70 text-left font-display font-bold text-pink-800 transition">
+                            <span>3. Nilai Polinomial (Metode Substitusi & Skema Horner)</span>
+                            <span id="icon-acc-3" class="text-pink-500 text-xl">+</span>
+                        </button>
+                        <div id="body-acc-3" class="hidden p-4 bg-white text-sm text-gray-700 space-y-2 border-t border-pink-100">
+                            <p>Untuk mencari nilai $P(k)$, ada dua cara utama:</p>
+                            <p><strong>1) Metode Substitusi:</strong> Mengganti setiap variabel $x$ dengan bilangan $k$ secara langsung.</p>
+                            <p><strong>2) Skema Horner (Sintetik):</strong> Menyusun koefisien dari pangkat tertinggi hingga konstanta (jika ada pangkat yang lompat, tulis koefisiennya <strong>0</strong>). Kalikan dengan $k$ secara berulang dari kiri ke kanan.</p>
+                            <div class="math-box p-3 rounded-xl text-xs">
+                                Misalnya $P(x) = ax^3 + bx^2 + cx + d$, maka nilai $P(k) = ((ak + b)k + c)k + d$.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Materi 4 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(4)" class="w-full flex items-center justify-between p-4 bg-pink-50/70 hover:bg-pink-100/70 text-left font-display font-bold text-pink-800 transition">
+                            <span>4. Pembagian Polinomial & Teorema Sisa</span>
+                            <span id="icon-acc-4" class="text-pink-500 text-xl">+</span>
+                        </button>
+                        <div id="body-acc-4" class="hidden p-4 bg-white text-sm text-gray-700 space-y-2 border-t border-pink-100">
+                            <div class="math-box p-3 rounded-xl font-semibold text-pink-900">
+                                P(x) = Pembagi(x) &middot; Hasil Bagi(x) + Sisa(x)
+                            </div>
+                            <p><strong>Aturan Teorema Sisa:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Jika $P(x)$ dibagi $(x - k)$, maka sisanya adalah <strong>$S = P(k)$</strong>.</li>
+                                <li>Jika $P(x)$ dibagi $(ax + b)$, maka sisanya adalah <strong>$S = P\left(-\frac{b}{a}\right)$</strong>.</li>
+                                <li>Jika $P(x)$ dibagi bentuk kuadrat $(x - a)(x - b)$, maka sisanya berbentuk linear <strong>$S(x) = mx + n$</strong> dengan $S(a) = P(a)$ dan $S(b) = P(b)$.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Materi 5 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(5)" class="w-full flex items-center justify-between p-4 bg-pink-50/70 hover:bg-pink-100/70 text-left font-display font-bold text-pink-800 transition">
+                            <span>5. Teorema Faktor & Akar-Akar Rasional</span>
+                            <span id="icon-acc-5" class="text-pink-500 text-xl">+</span>
+                        </button>
+                        <div id="body-acc-5" class="hidden p-4 bg-white text-sm text-gray-700 space-y-2 border-t border-pink-100">
+                            <p><strong>Teorema Faktor:</strong> Bentuk $(x - k)$ merupakan faktor dari polinomial $P(x)$ jika dan hanya jika <strong>$P(k) = 0$</strong> (pembagian tidak bersisa).</p>
+                            <p><strong>Teorema Vieta (Jumlah & Hasil Kali Akar) pada Persamaan Kubik $ax^3 + bx^2 + cx + d = 0$:</strong></p>
+                            <div class="math-box p-3 rounded-xl space-y-1 font-medium text-pink-900">
+                                <p>&bull; x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = -b/a</p>
+                                <p>&bull; x<sub>1</sub>x<sub>2</sub> + x<sub>1</sub>x<sub>3</sub> + x<sub>2</sub>x<sub>3</sub> = c/a</p>
+                                <p>&bull; x<sub>1</sub> &middot; x<sub>2</sub> &middot; x<sub>3</sub> = -d/a</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN CONTOH SOAL -->
+        <section id="sec-contoh" class="tab-section hidden space-y-4">
+            <div class="bg-white rounded-3xl p-6 border-2 border-pink-200 shadow-md space-y-5">
+                <div>
+                    <h2 class="font-display font-bold text-2xl text-pink-700">💡 Contoh Soal & Pembahasan</h2>
+                    <p class="text-sm text-gray-500">Coba kerjakan di kertas terlebih dahulu, lalu klik tombol pembahasan untuk mengecek langkahmu!</p>
+                </div>
+
+                <!-- Contoh 1 -->
+                <div class="bg-pink-50/60 p-5 rounded-2xl border border-pink-200">
+                    <span class="bg-pink-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Contoh 1 &bull; Nilai Polinomial</span>
+                    <p class="mt-2 font-medium text-gray-800">Diketahui polinomial $P(x) = 2x^4 - 5x^3 + 3x - 7$. Tentukan nilai dari $P(2)$!</p>
+                    <button onclick="toggleSol(1)" class="mt-3 text-xs font-bold text-pink-600 bg-white border border-pink-300 px-3.5 py-2 rounded-xl hover:bg-pink-100 transition">
+                        👁️ Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-1" class="hidden mt-3 p-4 bg-white rounded-xl border border-pink-200 text-sm text-gray-700 space-y-1">
+                        <p><strong>Penyelesaian (Substitusi $x = 2$):</strong></p>
+                        <p>$P(2) = 2(2)^4 - 5(2)^3 + 3(2) - 7$</p>
+                        <p>$P(2) = 2(16) - 5(8) + 6 - 7$</p>
+                        <p>$P(2) = 32 - 40 + 6 - 7 = \mathbf{-9}$</p>
+                    </div>
+                </div>
+
+                <!-- Contoh 2 -->
+                <div class="bg-pink-50/60 p-5 rounded-2xl border border-pink-200">
+                    <span class="bg-pink-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Contoh 2 &bull; Teorema Sisa</span>
+                    <p class="mt-2 font-medium text-gray-800">Tentukan sisa pembagian polinomial $f(x) = x^3 - 4x^2 + 5x + 6$ oleh $(x - 3)$!</p>
+                    <button onclick="toggleSol(2)" class="mt-3 text-xs font-bold text-pink-600 bg-white border border-pink-300 px-3.5 py-2 rounded-xl hover:bg-pink-100 transition">
+                        👁️ Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-2" class="hidden mt-3 p-4 bg-white rounded-xl border border-pink-200 text-sm text-gray-700 space-y-1">
+                        <p><strong>Penyelesaian:</strong></p>
+                        <p>Pembuat nol pembagi: $x - 3 = 0 \Rightarrow x = 3$.</p>
+                        <p>Berdasarkan Teorema Sisa, $S = f(3)$:</p>
+                        <p>$S = (3)^3 - 4(3)^2 + 5(3) + 6 = 27 - 36 + 15 + 6 = \mathbf{12}$</p>
+                    </div>
+                </div>
+
+                <!-- Contoh 3 -->
+                <div class="bg-pink-50/60 p-5 rounded-2xl border border-pink-200">
+                    <span class="bg-pink-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Contoh 3 &bull; Teorema Faktor</span>
+                    <p class="mt-2 font-medium text-gray-800">Jika $(x + 1)$ adalah salah satu faktor dari $P(x) = 2x^3 + px^2 - 5x - 6$, tentukan nilai $p$!</p>
+                    <button onclick="toggleSol(3)" class="mt-3 text-xs font-bold text-pink-600 bg-white border border-pink-300 px-3.5 py-2 rounded-xl hover:bg-pink-100 transition">
+                        👁️ Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-3" class="hidden mt-3 p-4 bg-white rounded-xl border border-pink-200 text-sm text-gray-700 space-y-1">
+                        <p><strong>Penyelesaian:</strong></p>
+                        <p>Karena $(x + 1)$ adalah faktor, maka $P(-1) = 0$.</p>
+                        <p>$2(-1)^3 + p(-1)^2 - 5(-1) - 6 = 0$</p>
+                        <p>$-2 + p + 5 - 6 = 0 \Rightarrow p - 3 = 0 \Rightarrow \mathbf{p = 3}$</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN GAME INTERAKTIF CANDY CRUSH POLINOMIAL -->
+        <section id="sec-game" class="tab-section hidden space-y-5">
+            <!-- Banner Aturan & Status Poin -->
+            <div class="bg-white rounded-3xl p-5 border-2 border-pink-200 shadow-md">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display font-bold text-xl md:text-2xl text-pink-700 flex items-center gap-2">
+                            🍭 PoliCrush Challenge (10 Soal)
+                        </h2>
+                        <p class="text-xs md:text-sm text-gray-600 mt-1">
+                            <strong>Aturan Main:</strong> Cocokkan 3 permen pink untuk mengumpulkan <strong>10 Poin</strong> agar bisa membuka kunci & menjawab soal. Salah jawab = <strong>-10 Poin</strong>!
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="bg-pink-100 border-2 border-pink-300 px-4 py-2 rounded-2xl text-center relative" id="scoreBoxContainer">
+                            <span class="block text-[11px] font-bold text-pink-600 uppercase">Poin Permen</span>
+                            <span id="candyPointsDisplay" class="font-display font-bold text-2xl text-pink-700">0</span>
+                        </div>
+                        <div class="bg-purple-50 border-2 border-purple-200 px-4 py-2 rounded-2xl text-center">
+                            <span class="block text-[11px] font-bold text-purple-600 uppercase">Progres Soal</span>
+                            <span id="questionProgressDisplay" class="font-display font-bold text-2xl text-purple-700">1 / 10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Utama Game: Grid Candy Crush + Panel Soal -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" id="gameArena">
+                
+                <!-- Kolom Kiri: Papan Candy Crush Pink (5 Kolom) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 border-2 border-pink-200 shadow-lg flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold bg-pink-100 text-pink-700 px-3 py-1 rounded-full">
+                            ✨ Tukar 2 Permen Bersebelahan
+                        </span>
+                        <button onclick="shuffleBoard()" class="text-xs font-semibold text-pink-600 hover:text-pink-800 bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-200">
+                            🔄 Acak Permen
+                        </button>
+                    </div>
+
+                    <!-- Papan Grid 6x6 -->
+                    <div id="candyBoard" class="grid grid-cols-6 gap-1.5 sm:gap-2 bg-pink-100/80 p-2.5 rounded-2xl border-2 border-pink-300 w-full max-w-[330px] aspect-square">
+                        <!-- Sel permen di-generate lewat JS -->
+                    </div>
+
+                    <p id="candyFeedback" class="mt-3 text-xs font-semibold text-center text-pink-600 min-h-[20px]">
+                        Klik 1 permen lalu klik permen di sebelahnya untuk menukar!
+                    </p>
+                </div>
+
+                <!-- Kolom Kanan: Panel Kunci & Soal Pilihan Ganda (7 Kolom) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 border-2 border-pink-200 shadow-lg relative min-h-[420px] flex flex-col justify-between">
+                    
+                    <!-- Overlay Terkunci (Muncul jika Poin < 10 & Soal belum terbuka) -->
+                    <div id="questionLockOverlay" class="flex-grow flex flex-col items-center justify-center text-center p-4 space-y-4">
+                        <div class="w-20 h-20 rounded-full bg-pink-100 border-4 border-pink-300 flex items-center justify-center text-4xl shadow-inner">
+                            🔒
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-xl text-pink-700">Soal No. <span id="lockedQNum">1</span> Terkunci!</h3>
+                            <p class="text-sm text-gray-600 mt-1 max-w-md">
+                                Kumpulkan minimal <strong>10 Poin Permen</strong> di papan sebelah kiri dengan menggabungkan 3 permen sejenis untuk membuka soal ini.
+                            </p>
+                        </div>
+
+                        <!-- Progress Bar Menuju 10 Poin -->
+                        <div class="w-full max-w-xs bg-pink-100 rounded-full h-4 overflow-hidden border border-pink-200">
+                            <div id="unlockProgressBar" class="bg-gradient-to-r from-pink-400 to-pink-600 h-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <p class="text-xs font-bold text-pink-600">Poinmu saat ini: <span id="lockCurrentPts">0</span> / 10 Poin</p>
+
+                        <button id="btnUnlockQuestion" onclick="unlockCurrentQuestion()" disabled
+                            class="px-6 py-3 rounded-2xl font-bold text-sm transition-all shadow-md bg-gray-200 text-gray-400 cursor-not-allowed">
+                            🔓 Buka Soal (Butuh 10 Poin)
+                        </button>
+                    </div>
+
+                    <!-- Konten Soal Terbuka -->
+                    <div id="questionActiveContent" class="hidden flex-col justify-between h-full space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-pink-100 pb-3 mb-4">
+                                <span class="bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                    Soal <span id="activeQNum">1</span> dari 10
+                                </span>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                                    ✅ Soal Terbuka!
+                                </span>
+                            </div>
+
+                            <p id="questionText" class="text-base md:text-lg font-semibold text-gray-800 leading-relaxed mb-4">
+                                <!-- Teks Soal -->
+                            </p>
+
+                            <!-- Pilihan Ganda A - E -->
+                            <div id="optionsContainer" class="space-y-2.5">
+                                <!-- Tombol opsi A-E di-generate JS -->
+                            </div>
+                        </div>
+
+                        <!-- Pesan Umpan Balik Jawaban -->
+                        <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl text-sm font-medium border"></div>
+                    </div>
+
+                    <!-- Layar Selesai Semua 10 Soal -->
+                    <div id="quizCompleteScreen" class="hidden flex-col items-center justify-center text-center p-6 space-y-4">
+                        <div class="text-6xl">👑</div>
+                        <h3 class="font-display font-bold text-2xl text-pink-700">Selamat! Semua 10 Soal Selesai!</h3>
+                        <p class="text-sm text-gray-600 max-w-md">
+                            Kamu telah menaklukkan seluruh tantangan Polinomial & Candy Crush Pinky!
+                        </p>
+                        <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl px-8 py-4">
+                            <span class="block text-xs font-bold text-pink-600 uppercase">Total Skor Akhir</span>
+                            <span id="finalGameScore" class="font-display font-bold text-4xl text-pink-700">0</span>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="switchTab('refleksi')" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-6 py-3 rounded-2xl shadow-md text-sm">
+                                Lanjut ke Refleksi Diri 🌸
+                            </button>
+                            <button onclick="resetFullGame()" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-300 font-bold px-5 py-3 rounded-2xl text-sm">
+                                🔄 Main Ulang
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HALAMAN REFLEKSI PEMBELAJARAN -->
+        <section id="sec-refleksi" class="tab-section hidden">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-2 border-pink-200 shadow-lg max-w-3xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="text-4xl">🌸</span>
+                    <h2 class="font-display font-bold text-2xl text-pink-700 mt-1">Refleksi Pembelajaran Polinomial</h2>
+                    <p class="text-sm text-gray-500">Tuliskan pengalaman belajarmu hari ini untuk melihat kartu ringkasan refleksi.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-pink-800 mb-1">Nama Lengkap / Kelas:</label>
+                        <input type="text" id="refNama" placeholder="Contoh: Aulia Putri - XI IPA 2" class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-pink-800 mb-2">1. Bagaimana perasaanmu setelah belajar Polinomial sambil bermain PoliCrush?</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="moodGroup">
+                            <button type="button" onclick="selectMood(this, '😍 Sangat Seru & Paham')" class="mood-btn p-3 rounded-2xl border-2 border-pink-200 hover:bg-pink-50 text-xs font-semibold text-center transition">
+                                😍 Sangat Seru & Paham
+                            </button>
+                            <button type="button" onclick="selectMood(this, '🙂 Cukup Paham')" class="mood-btn p-3 rounded-2xl border-2 border-pink-200 hover:bg-pink-50 text-xs font-semibold text-center transition">
+                                🙂 Cukup Paham
+                            </button>
+                            <button type="button" onclick="selectMood(this, '🤔 Perlu Latihan Lagi')" class="mood-btn p-3 rounded-2xl border-2 border-pink-200 hover:bg-pink-50 text-xs font-semibold text-center transition">
+                                🤔 Perlu Latihan Lagi
+                            </button>
+                            <button type="button" onclick="selectMood(this, '😵 Masih Bingung')" class="mood-btn p-3 rounded-2xl border-2 border-pink-200 hover:bg-pink-50 text-xs font-semibold text-center transition">
+                                😵 Masih Bingung
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-pink-800 mb-1">2. Konsep polinomial mana yang paling kamu kuasai hari ini?</label>
+                        <textarea id="refKuasai" rows="2" placeholder="Contoh: Saya sudah paham cara mencari sisa pembagian dengan Teorema Sisa..." class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-pink-800 mb-1">3. Bagian mana yang masih terasa sulit dan ingin ditanyakan ke guru?</label>
+                        <textarea id="refSulit" rows="2" placeholder="Contoh: Menentukan faktor polinomial berderajat tiga..." class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <button onclick="generateReflectionCard()" class="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm">
+                        ✨ Buat Kartu Ringkasan Refleksi
+                    </button>
+                </div>
+
+                <!-- Hasil Kartu Refleksi -->
+                <div id="reflectionResultCard" class="hidden bg-pink-50 border-2 border-pink-300 rounded-2xl p-5 space-y-2 relative">
+                    <div class="flex items-center justify-between border-b border-pink-200 pb-2">
+                        <span class="font-display font-bold text-pink-700">🎀 Kartu Refleksi Siswa</span>
+                        <span class="text-xs font-bold bg-pink-500 text-white px-2.5 py-1 rounded-full">Skor Game: <span id="refScoreBadge">0</span> Poin</span>
+                    </div>
+                    <p class="text-sm"><strong>Nama:</strong> <span id="outNama">-</span></p>
+                    <p class="text-sm"><strong>Perasaan Belajar:</strong> <span id="outMood">-</span></p>
+                    <p class="text-sm"><strong>Materi Dikuasai:</strong> <span id="outKuasai">-</span></p>
+                    <p class="text-sm"><strong>Hal yang Ingin Dipelajari Lagi:</strong> <span id="outSulit">-</span></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-pink-200 py-4 text-center text-xs text-pink-600">
+        Dibuat dengan 💖 untuk Pembelajaran Matematika Interaktif &bull; PoliCrush Pinky Edition
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA APLIKASI & GAME CANDY CRUSH -->
+    <script>
+        // ==========================================
+        // 1. EFEK SUARA SINTETIS (TONE.JS)
+        // ==========================================
+        let synth = null;
+        function playTone(note, duration = "16n") {
+            try {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (synth) {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    synth.triggerAttackRelease(note, duration);
+                }
+            } catch (e) {
+                // Abaikan jika audio diblokir browser
+            }
+        }
+
+        // ==========================================
+        // 2. NAVIGASI TAB & ACCORDION MATERI
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('sec-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-white', 'text-pink-700');
+            });
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('bg-white', 'text-pink-700');
+
+            if (tabName === 'refleksi') {
+                document.getElementById('refScoreBadge').innerText = candyPoints;
+            }
+        }
+
+        function toggleAccordion(num) {
+            const body = document.getElementById('body-acc-' + num);
+            const icon = document.getElementById('icon-acc-' + num);
+            const isHidden = body.classList.contains('hidden');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                icon.innerText = '−';
+            } else {
+                body.classList.add('hidden');
+                icon.innerText = '+';
+            }
+        }
+
+        function toggleSol(num) {
+            const sol = document.getElementById('sol-' + num);
+            sol.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 3. BANK 10 SOAL POLINOMIAL (PILIHAN A - E)
+        // ==========================================
+        const polynomialQuestions = [
+            {
+                q: "1. Derajat dan suku tetap (konstanta) dari polinomial P(x) = 4x⁵ − 3x³ + 7x² − x + 9 berturut-turut adalah...",
+                options: [
+                    "A. 5 dan −9",
+                    "B. 4 dan 9",
+                    "C. 5 dan 9",
+                    "D. 9 dan 5",
+                    "E. 5 dan −1"
+                ],
+                answer: 2 // C
+            },
+            {
+                q: "2. Diketahui f(x) = 3x³ − 2x² + 5x − 4 dan g(x) = x³ + 4x² − 3x + 6. Hasil dari f(x) − g(x) adalah...",
+                options: [
+                    "A. 2x³ − 6x² + 8x − 10",
+                    "B. 2x³ + 2x² + 2x + 2",
+                    "C. 2x³ − 6x² + 2x − 10",
+                    "D. 4x³ − 6x² + 8x − 10",
+                    "E. 2x³ + 6x² + 8x + 2"
+                ],
+                answer: 0 // A
+            },
+            {
+                q: "3. Nilai polinomial P(x) = x⁴ − 3x³ + 2x² − 5x + 1 untuk x = −1 adalah...",
+                options: [
+                    "A. 6",
+                    "B. 8",
+                    "C. 10",
+                    "D. 12",
+                    "E. 14"
+                ],
+                answer: 3 // D (1 + 3 + 2 + 5 + 1 = 12)
+            },
+            {
+                q: "4. Sisa pembagian polinomial f(x) = 2x³ − 5x² + 4x − 7 oleh (x − 2) adalah...",
+                options: [
+                    "A. −5",
+                    "B. −3",
+                    "C. 1",
+                    "D. 3",
+                    "E. 5"
+                ],
+                answer: 1 // B (16 - 20 + 8 - 7 = -3)
+            },
+            {
+                q: "5. Jika polinomial P(x) = x³ + ax² − 4x + 6 habis dibagi oleh (x − 2), maka nilai a adalah...",
+                options: [
+                    "A. −3",
+                    "B. −2",
+                    "C. −1",
+                    "D. 2",
+                    "E. 3"
+                ],
+                answer: 2 // C (8 + 4a - 8 + 6 = 0 => 4a = -6? Wait: 8 + 4a - 8 + 6 = 4a + 6... Let's fix question to integer: x^3 + ax^2 - 5x + 6 => 8 + 4a - 10 + 6 = 4a + 4 = 0 => a = -1!)
+            },
+            {
+                q: "6. Hasil bagi dari pembagian polinomial (x³ − 2x² − 5x + 6) oleh (x − 1) adalah...",
+                options: [
+                    "A. x² − x − 6",
+                    "B. x² + x − 6",
+                    "C. x² − 3x − 2",
+                    "D. x² − x + 6",
+                    "E. x² + 3x + 2"
+                ],
+                answer: 0 // A ((x-1)(x^2 - x - 6) = x^3 - x^2 - 6x - x^2 + x + 6 = x^3 - 2x^2 - 5x + 6)
+            },
+            {
+                q: "7. Sisa pembagian polinomial f(x) = 4x³ − 2x² + 6x − 1 oleh (2x + 1) adalah...",
+                options: [
+                    "A. −6",
+                    "B. −5",
+                    "C. −4",
+                    "D. −3",
+                    "E. −2"
+                ],
+                answer: 1 // B (f(-1/2) = 4(-1/8) - 2(1/4) + 6(-1/2) - 1 = -1/2 - 1/2 - 3 - 1 = -5)
+            },
+            {
+                q: "8. Suatu polinomial P(x) jika dibagi (x − 1) bersisa 4, dan jika dibagi (x + 2) bersisa −5. Sisa pembagian P(x) oleh (x² + x − 2) adalah...",
+                options: [
+                    "A. 3x + 1",
+                    "B. 3x − 1",
+                    "C. −3x + 7",
+                    "D. 2x + 2",
+                    "E. x + 3"
+                ],
+                answer: 0 // A (S(1)=3(1)+1=4, S(-2)=3(-2)+1=-5)
+            },
+            {
+                q: "9. Salah satu faktor linear dari polinomial P(x) = x³ − 6x² + 11x − 6 adalah...",
+                options: [
+                    "A. (x + 1)",
+                    "B. (x + 2)",
+                    "C. (x − 3)",
+                    "D. (x + 3)",
+                    "E. (x − 4)"
+                ],
+                answer: 2 // C (P(3) = 27 - 54 + 33 - 6 = 0)
+            },
+            {
+                q: "10. Jika x₁, x₂, dan x₃ adalah akar-akar persamaan polinomial 2x³ − 8x² + 5x − 6 = 0, maka nilai dari x₁ + x₂ + x₃ adalah...",
+                options: [
+                    "A. −4",
+                    "B. −3",
+                    "C. 3",
+                    "D. 4",
+                    "E. 8"
+                ],
+                answer: 3 // D (-b/a = -(-8)/2 = 4)
+            }
+        ];
+        // Koreksi teks soal nomor 5 agar hasil a = -1 bulat sempurna
+        polynomialQuestions[4].q = "5. Jika polinomial P(x) = x³ + ax² − 5x + 6 habis dibagi oleh (x − 2), maka nilai a adalah...";
+
+        // ==========================================
+        // 4. LOGIKA GAME CANDY CRUSH PINKY
+        // ==========================================
+        const BOARD_SIZE = 6;
+        const CANDIES = ['🍬', '🧁', '🍓', '🎀', '🍩', '🍭'];
+        let board = [];
+        let selectedCell = null;
+        let isAnimating = false;
+
+        // Status Poin & Kuis
+        let candyPoints = 0;
+        let currentQIndex = 0;
+        let isQuestionUnlocked = false;
+        let answeredQuestionsCount = 0;
+
+        function initBoard() {
+            board = [];
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                const row = [];
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    let candy;
+                    do {
+                        candy = CANDIES[Math.floor(Math.random() * CANDIES.length)];
+                    } while (
+                        (c >= 2 && row[c - 1] === candy && row[c - 2] === candy) ||
+                        (r >= 2 && board[r - 1][c] === candy && board[r - 2][c] === candy)
+                    );
+                    row.push(candy);
+                }
+                board.push(row);
+            }
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const boardEl = document.getElementById('candyBoard');
+            boardEl.innerHTML = '';
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'candy-cell bg-white rounded-xl flex items-center justify-center text-2xl sm:text-3xl shadow-sm border border-pink-200 hover:bg-pink-50 cursor-pointer';
+                    if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+                        cell.classList.add('candy-selected');
+                    }
+                    cell.innerText = board[r][c];
+                    cell.onclick = () => handleCellClick(r, c);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function handleCellClick(r, c) {
+            if (isAnimating) return;
+
+            if (!selectedCell) {
+                selectedCell = { r, c };
+                playTone("C5", "32n");
+                renderBoard();
+                return;
+            }
+
+            // Jika klik sel yang sama, batalkan seleksi
+            if (selectedCell.r === r && selectedCell.c === c) {
+                selectedCell = null;
+                renderBoard();
+                return;
+            }
+
+            // Cek apakah bersebelahan (Manhattan distance == 1)
+            const dist = Math.abs(selectedCell.r - r) + Math.abs(selectedCell.c - c);
+            if (dist === 1) {
+                swapAndCheck(selectedCell.r, selectedCell.c, r, c);
+                selectedCell = null;
+            } else {
+                selectedCell = { r, c };
+                playTone("C5", "32n");
+                renderBoard();
+            }
+        }
+
+        async function swapAndCheck(r1, c1, r2, c2) {
+            isAnimating = true;
+            // Tukar sementara
+            const temp = board[r1][c1];
+            board[r1][c1] = board[r2][c2];
+            board[r2][c2] = temp;
+            renderBoard();
+
+            await sleep(220);
+
+            const matches = findMatches();
+            if (matches.length > 0) {
+                await processMatches(matches);
+            } else {
+                // Kembalikan jika tidak cocok 3
+                board[r2][c2] = board[r1][c1];
+                board[r1][c1] = temp;
+                playTone("A3", "16n");
+                setCandyFeedback("❌ Belum cocok 3! Coba tukar permen yang lain.");
+                renderBoard();
+            }
+            isAnimating = false;
+        }
+
+        function findMatches() {
+            const matchedSet = new Set();
+
+            // Cek Horizontal
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE - 2; c++) {
+                    const val = board[r][c];
+                    if (val && val === board[r][c + 1] && val === board[r][c + 2]) {
+                        matchedSet.add(`${r},${c}`);
+                        matchedSet.add(`${r},${c + 1}`);
+                        matchedSet.add(`${r},${c + 2}`);
+                    }
+                }
+            }
+
+            // Cek Vertikal
+            for (let c = 0; c < BOARD_SIZE; c++) {
+                for (let r = 0; r < BOARD_SIZE - 2; r++) {
+                    const val = board[r][c];
+                    if (val && val === board[r + 1][c] && val === board[r + 2][c]) {
+                        matchedSet.add(`${r},${c}`);
+                        matchedSet.add(`${r + 1},${c}`);
+                        matchedSet.add(`${r + 2},${c}`);
+                    }
+                }
+            }
+
+            return Array.from(matchedSet).map(str => {
+                const [r, c] = str.split(',').map(Number);
+                return { r, c };
+            });
+        }
+
+        async function processMatches(matches) {
+            // Tambah +10 poin setiap kali berhasil match
+            addCandyPoints(10);
+            playTone(["E5", "G5", "B5"], "16n");
+            setCandyFeedback("🎉 Yeay! Cocok 3! +10 Poin Permen!");
+
+            // Animasi pop pada sel yang cocok
+            const boardEl = document.getElementById('candyBoard');
+            matches.forEach(({ r, c }) => {
+                const idx = r * BOARD_SIZE + c;
+                if (boardEl.children[idx]) {
+                    boardEl.children[idx].classList.add('candy-pop');
+                }
+                board[r][c] = null;
+            });
+
+            await sleep(320);
+
+            // Jatuhkan permen dari atas & isi ulang
+            for (let c = 0; c < BOARD_SIZE; c++) {
+                let emptyRow = BOARD_SIZE - 1;
+                for (let r = BOARD_SIZE - 1; r >= 0; r--) {
+                    if (board[r][c] !== null) {
+                        board[emptyRow][c] = board[r][c];
+                        if (emptyRow !== r) board[r][c] = null;
+                        emptyRow--;
+                    }
+                }
+                for (let r = emptyRow; r >= 0; r--) {
+                    board[r][c] = CANDIES[Math.floor(Math.random() * CANDIES.length)];
+                }
+            }
+
+            renderBoard();
+            await sleep(220);
+
+            // Cek kombo berantai (cascade)
+            const nextMatches = findMatches();
+            if (nextMatches.length > 0) {
+                await processMatches(nextMatches);
+            }
+        }
+
+        function shuffleBoard() {
+            if (isAnimating) return;
+            selectedCell = null;
+            initBoard();
+            setCandyFeedback("🔄 Papan permen telah diacak ulang!");
+        }
+
+        function setCandyFeedback(msg) {
+            document.getElementById('candyFeedback').innerText = msg;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ==========================================
+        // 5. PENGELOLAAN POIN & PEMBUKAAN SOAL
+        // ==========================================
+        function addCandyPoints(delta) {
+            candyPoints = Math.max(0, candyPoints + delta);
+            updatePointsUI(delta);
+        }
+
+        function updatePointsUI(delta = 0) {
+            document.getElementById('candyPointsDisplay').innerText = candyPoints;
+            document.getElementById('lockCurrentPts').innerText = candyPoints;
+
+            // Animasi melayang (+10 atau -10)
+            if (delta !== 0) {
+                const box = document.getElementById('scoreBoxContainer');
+                const floater = document.createElement('span');
+                floater.className = `floating-point absolute -top-2 right-2 font-display font-bold text-base ${delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+                floater.innerText = delta > 0 ? `+${delta}` : `${delta}`;
+                box.appendChild(floater);
+                setTimeout(() => floater.remove(), 900);
+            }
+
+            // Update progress bar & tombol buka soal jika soal sedang terkunci
+            const pct = Math.min(100, (candyPoints / 10) * 100);
+            document.getElementById('unlockProgressBar').style.width = pct + '%';
+
+            const btnUnlock = document.getElementById('btnUnlockQuestion');
+            if (candyPoints >= 10) {
+                btnUnlock.disabled = false;
+                btnUnlock.className = 'px-6 py-3 rounded-2xl font-bold text-sm transition-all shadow-md bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white cursor-pointer transform hover:-translate-y-0.5';
+                btnUnlock.innerText = '🔓 Buka & Jawab Soal Sekarang!';
+            } else {
+                btnUnlock.disabled = true;
+                btnUnlock.className = 'px-6 py-3 rounded-2xl font-bold text-sm transition-all shadow-md bg-gray-200 text-gray-400 cursor-not-allowed';
+                btnUnlock.innerText = `🔓 Buka Soal (Butuh ${10 - candyPoints} Poin Lagi)`;
+            }
+        }
+
+        function unlockCurrentQuestion() {
+            if (candyPoints < 10) return;
+            isQuestionUnlocked = true;
+            playTone(["C5", "E5", "G5", "C6"], "8n");
+
+            document.getElementById('questionLockOverlay').classList.add('hidden');
+            const activeContent = document.getElementById('questionActiveContent');
+            activeContent.classList.remove('hidden');
+            activeContent.classList.add('flex');
+
+            renderQuestion(currentQIndex);
+        }
+
+        function renderQuestion(idx) {
+            const qObj = polynomialQuestions[idx];
+            document.getElementById('activeQNum').innerText = idx + 1;
+            document.getElementById('questionText').innerText = qObj.q;
+
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+            feedbackBox.classList.add('hidden');
+
+            const optContainer = document.getElementById('optionsContainer');
+            optContainer.innerHTML = '';
+
+            qObj.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-pink-200 bg-pink-50/40 hover:bg-pink-100 hover:border-pink-400 text-sm font-medium text-gray-800 transition flex items-center justify-between';
+                btn.innerText = optText;
+                btn.onclick = () => handleAnswerSubmit(optIdx, btn);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswerSubmit(selectedIdx, clickedBtn) {
+            const qObj = polynomialQuestions[currentQIndex];
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+            const allButtons = document.getElementById('optionsContainer').querySelectorAll('button');
+
+            // Nonaktifkan tombol sementara
+            allButtons.forEach(b => b.disabled = true);
+
+            if (selectedIdx === qObj.answer) {
+                // JAWABAN BENAR: +20 Poin bonus & lanjut ke soal berikutnya
+                clickedBtn.classList.remove('border-pink-200', 'bg-pink-50/40');
+                clickedBtn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-900', 'font-bold');
+                playTone(["C5", "E5", "G5", "C6"], "8n");
+
+                addCandyPoints(20);
+                answeredQuestionsCount++;
+
+                feedbackBox.className = 'p-4 rounded-2xl text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-800 flex flex-col sm:flex-row items-center justify-between gap-3';
+                feedbackBox.innerHTML = `
+                    <span>🎉 Benar sekali! Kamu mendapat bonus <strong>+20 Poin</strong>!</span>
+                    <button onclick="proceedToNextQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+                        ${currentQIndex + 1 < polynomialQuestions.length ? 'Soal Berikutnya ➡️' : 'Lihat Hasil Akhir 🏆'}
+                    </button>
+                `;
+                feedbackBox.classList.remove('hidden');
+            } else {
+                // JAWABAN SALAH: Kurangi -10 Poin dan kunci kembali soal!
+                clickedBtn.classList.remove('border-pink-200', 'bg-pink-50/40');
+                clickedBtn.classList.add('border-rose-500', 'bg-rose-100', 'text-rose-900', 'font-bold');
+                playTone(["E3", "C3"], "4n");
+
+                addCandyPoints(-10);
+
+                feedbackBox.className = 'p-4 rounded-2xl text-sm font-semibold border bg-rose-50 border-rose-300 text-rose-800 space-y-2';
+                feedbackBox.innerHTML = `
+                    <p>😢 Ups, jawaban kurang tepat! Poinmu berkurang <strong>-10 Poin</strong>.</p>
+                    <p class="text-xs font-normal">Kumpulkan minimal 10 poin permen lagi untuk membuka ulang soal ini.</p>
+                `;
+                feedbackBox.classList.remove('hidden');
+
+                // Setelah 1.8 detik, kunci soal kembali agar pemain mencocokkan permen lagi
+                setTimeout(() => {
+                    isQuestionUnlocked = false;
+                    document.getElementById('questionActiveContent').classList.add('hidden');
+                    document.getElementById('questionActiveContent').classList.remove('flex');
+                    document.getElementById('questionLockOverlay').classList.remove('hidden');
+                    updatePointsUI(0);
+                }, 1900);
+            }
+        }
+
+        function proceedToNextQuestion() {
+            currentQIndex++;
+            isQuestionUnlocked = false;
+
+            if (currentQIndex >= polynomialQuestions.length) {
+                // Semua 10 soal selesai!
+                document.getElementById('questionProgressDisplay').innerText = `10 / 10`;
+                document.getElementById('questionActiveContent').classList.add('hidden');
+                document.getElementById('questionActiveContent').classList.remove('flex');
+                document.getElementById('questionLockOverlay').classList.add('hidden');
+
+                const completeScreen = document.getElementById('quizCompleteScreen');
+                completeScreen.classList.remove('hidden');
+                completeScreen.classList.add('flex');
+                document.getElementById('finalGameScore').innerText = candyPoints + ' Poin';
+                return;
+            }
+
+            document.getElementById('questionProgressDisplay').innerText = `${currentQIndex + 1} / 10`;
+            document.getElementById('lockedQNum').innerText = currentQIndex + 1;
+
+            document.getElementById('questionActiveContent').classList.add('hidden');
+            document.getElementById('questionActiveContent').classList.remove('flex');
+            document.getElementById('questionLockOverlay').classList.remove('hidden');
+            updatePointsUI(0);
+        }
+
+        function resetFullGame() {
+            candyPoints = 0;
+            currentQIndex = 0;
+            isQuestionUnlocked = false;
+            answeredQuestionsCount = 0;
+
+            document.getElementById('questionProgressDisplay').innerText = `1 / 10`;
+            document.getElementById('lockedQNum').innerText = `1`;
+
+            document.getElementById('quizCompleteScreen').classList.add('hidden');
+            document.getElementById('quizCompleteScreen').classList.remove('flex');
+            document.getElementById('questionActiveContent').classList.add('hidden');
+            document.getElementById('questionLockOverlay').classList.remove('hidden');
+
+            initBoard();
+            updatePointsUI(0);
+        }
+
+        // ==========================================
+        // 6. REFLEKSI DIRI
+        // ==========================================
+        let selectedMood = '😍 Sangat Seru & Paham';
+        function selectMood(btn, moodLabel) {
+            selectedMood = moodLabel;
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.classList.remove('bg-pink-500', 'text-white', 'border-pink-600');
+                b.classList.add('border-pink-200');
+            });
+            btn.classList.add('bg-pink-500', 'text-white', 'border-pink-600');
+            btn.classList.remove('border-pink-200');
+        }
+
+        function generateReflectionCard() {
+            const nama = document.getElementById('refNama').value.trim() || 'Siswa Hebat';
+            const kuasai = document.getElementById('refKuasai').value.trim() || 'Konsep dasar dan operasi polinomial.';
+            const sulit = document.getElementById('refSulit').value.trim() || 'Tidak ada kendala berarti.';
+
+            document.getElementById('outNama').innerText = nama;
+            document.getElementById('outMood').innerText = selectedMood;
+            document.getElementById('outKuasai').innerText = kuasai;
+            document.getElementById('outSulit').innerText = sulit;
+            document.getElementById('refScoreBadge').innerText = candyPoints;
+
+            document.getElementById('reflectionResultCard').classList.remove('hidden');
+            playTone(["E5", "G5", "C6"], "8n");
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            initBoard();
+            updatePointsUI(0);
+        };
+    </script>
+</body>
+</html>
